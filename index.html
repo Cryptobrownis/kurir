@@ -1,0 +1,1138 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kurir Motor — Jalanan Indonesia</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800;900&display=swap');
+
+:root {
+ --ink:#172033;
+ --navy:#101a31;
+ --panel:#1d2b49;
+ --line:#536b91;
+ --cream:#fff2cf;
+ --yellow:#ffd34e;
+ --red:#f05b55;
+ --green:#75d879;
+ --blue:#66b8f2;
+}
+
+* {box-sizing:border-box}
+
+body {
+ margin:0;
+ background:radial-gradient(circle at 50% 0,#314b6d,#10182b 65%);
+ color:var(--cream);
+ font-family:Nunito,system-ui,sans-serif;
+ min-height:100vh;
+ padding:18px;
+}
+
+button {
+ font:900 14px Nunito;
+ cursor:pointer;
+ color:var(--cream);
+ background:#33466d;
+ border:3px solid #8298bd;
+ border-bottom-width:5px;
+ border-radius:8px;
+ padding:10px 13px;
+ box-shadow:0 3px 0 #0a1020;
+ transition:.08s;
+}
+
+button:hover {
+ filter:brightness(1.18);
+ transform:translateY(-1px);
+}
+
+button:active {
+ transform:translateY(2px);
+ border-bottom-width:3px;
+}
+
+button.primary {
+ background:#d94c4a;
+ border-color:#ffaaa0;
+}
+
+button.good {
+ background:#267e60;
+ border-color:#8be5ae;
+}
+
+button.gold {
+ background:#9b6b1c;
+ border-color:#ffdc77;
+}
+
+button:disabled {
+ opacity:.4;
+ cursor:not-allowed;
+}
+
+.wrap {max-width:1100px;margin:auto}
+
+.brand {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ margin:4px 0 16px;
+}
+
+.brand h1 {
+ font:18px 'Press Start 2P';
+ line-height:1.6;
+ margin:0;
+ color:#ffdc6b;
+ text-shadow:3px 3px #803b36;
+}
+
+.sub {
+ font-size:12px;
+ color:#b6c9e5;
+}
+
+.screen {
+ background:#16233d;
+ border:4px solid #62799f;
+ border-radius:14px;
+ box-shadow:0 12px 35px #0008;
+ padding:16px;
+}
+
+.topstats {
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:8px;
+ margin-bottom:14px;
+}
+
+.stat {
+ background:#0d172b;
+ border:2px solid #435a80;
+ border-radius:8px;
+ padding:9px;
+}
+
+.stat b {
+ display:block;
+ font-size:12px;
+ color:#9fb7d9;
+}
+
+.stat strong {
+ font-size:18px;
+ color:#fff;
+}
+
+.bar {
+ height:8px;
+ background:#35415a;
+ border-radius:10px;
+ overflow:hidden;
+ margin-top:6px;
+}
+
+.bar i {
+ display:block;
+ height:100%;
+ background:var(--green);
+ width:70%;
+}
+
+.tabs {
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin:12px 0;
+}
+
+.tabs button.active {
+ background:#e5a92e;
+ border-color:#ffe08a;
+ color:#20243b;
+}
+
+.grid {
+ display:grid;
+ grid-template-columns:1.1fr .9fr;
+ gap:12px;
+}
+
+.card {
+ background:#223453;
+ border:2px solid #526b91;
+ border-radius:10px;
+ padding:13px;
+ margin-bottom:10px;
+}
+
+.card h3 {
+ margin:0 0 8px;
+ font-size:17px;
+ color:#ffdc72;
+}
+
+.card p {
+ margin:5px 0;
+ color:#c8d7ed;
+ font-size:13px;
+}
+
+.row {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+}
+
+.muted {color:#9eb2d0}
+.small {font-size:12px}
+
+.mission {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ border-top:1px solid #536789;
+ padding:10px 0;
+}
+
+.mission:first-of-type {border-top:0}
+
+.pill {
+ font-size:10px;
+ padding:4px 7px;
+ border-radius:20px;
+ background:#3b5278;
+ color:#fff;
+}
+
+.pill.easy {background:#286d53}
+.pill.mid {background:#8a6924}
+.pill.hard {background:#9a3e42}
+
+.actions {
+ display:flex;
+ gap:7px;
+ flex-wrap:wrap;
+ margin-top:10px;
+}
+
+.gamehead {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ margin-bottom:10px;
+}
+
+.gamehead h2 {
+ font:13px 'Press Start 2P';
+ color:#ffdc72;
+ line-height:1.6;
+ margin:0;
+}
+
+.canvasbox {
+ border:4px solid #7789a8;
+ border-radius:8px;
+ overflow:hidden;
+ background:#87c9e9;
+}
+
+canvas {
+ display:block;
+ width:100%;
+ image-rendering:pixelated;
+}
+
+.controls {
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ margin:12px 0;
+ flex-wrap:wrap;
+}
+
+.controls button {
+ min-width:75px;
+ font-size:18px;
+}
+
+.notice {
+ padding:10px;
+ background:#101a30;
+ border:1px dashed #62799f;
+ border-radius:8px;
+ color:#c8d7ed;
+ font-size:12px;
+}
+
+.modal {
+ position:fixed;
+ inset:0;
+ background:#050a14c9;
+ display:none;
+ place-items:center;
+ padding:18px;
+ z-index:5;
+}
+
+.modal.show {display:grid}
+
+.modalbox {
+ max-width:440px;
+ width:100%;
+ background:#1d2b49;
+ border:4px solid #9bb0d2;
+ border-radius:12px;
+ padding:20px;
+ text-align:center;
+}
+
+.modalbox h2 {color:#ffdc72}
+
+.footer {
+ text-align:center;
+ color:#8197b8;
+ font-size:11px;
+ margin:14px;
+}
+
+@media(max-width:720px) {
+ body {padding:8px}
+ .brand h1 {font-size:13px}
+ .topstats {grid-template-columns:repeat(2,1fr)}
+ .grid {grid-template-columns:1fr}
+ .screen {padding:10px}
+ .stat strong {font-size:16px}
+ .mission {align-items:flex-start}
+ .mission button {padding:8px;font-size:12px}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header class="brand">
+ <div>
+  <h1>KURIR MOTOR</h1>
+  <div class="sub">JALANAN INDONESIA • 8-BIT DELIVERY LIFE</div>
+ </div>
+ <div class="pill">HARI <span id="day">1</span></div>
+</header>
+
+<section class="topstats" id="stats"></section>
+
+<!-- LAYAR MANAJEMEN -->
+<main class="screen" id="management">
+
+ <div class="row">
+  <div>
+   <h2 style="margin:0;color:#ffdc72">POS KURIR</h2>
+   <div class="sub">Atur hidup, motor, dan pesananmu.</div>
+  </div>
+  <div class="pill" id="level">KURIR PEMULA</div>
+ </div>
+
+ <nav class="tabs">
+  <button class="active" data-tab="missions">📦 Pesanan</button>
+  <button data-tab="garage">🔧 Bengkel</button>
+  <button data-tab="life">🍜 Kebutuhan</button>
+  <button data-tab="donate">❤️ Donasi</button>
+ </nav>
+
+ <div id="tabcontent"></div>
+</main>
+
+<!-- LAYAR GAMEPLAY -->
+<main class="screen" id="driving" style="display:none">
+
+ <div class="gamehead">
+  <h2>ANTAR PESANAN!</h2>
+  <div class="pill">
+   TUJUAN: <span id="destination">Antar paket</span>
+  </div>
+ </div>
+
+ <div class="canvasbox">
+  <canvas id="road" width="800" height="420"></canvas>
+ </div>
+
+ <div class="row small" style="margin-top:8px">
+  <span>⛽ Bensin: <b id="fuelgame">100%</b></span>
+  <span>⏱ Waktu: <b id="timer">60</b></span>
+  <span>📦 Jarak: <b id="distance">0</b>/<b id="target">100</b></span>
+ </div>
+
+ <div class="bar">
+  <i id="fuelbar" style="width:100%;background:#f3bd43"></i>
+ </div>
+
+ <div class="controls">
+  <button id="left">⬅️</button>
+  <button id="slow">🐢 Rem</button>
+  <button id="boost" class="gold">⚡ Gas</button>
+  <button id="right">➡️</button>
+ </div>
+
+ <div class="row">
+  <div class="notice" id="drivehint">
+   Hindari mobil dan lubang. Bensin terus berkurang!
+  </div>
+  <button id="quit">Menyerah</button>
+ </div>
+
+</main>
+
+<div class="footer">
+ Tips: perjalanan jauh lebih menguntungkan, tapi pastikan bensin dan kondisi motor cukup.
+</div>
+
+</div>
+
+<!-- POPUP -->
+<div class="modal" id="modal">
+ <div class="modalbox">
+  <h2 id="modaltitle">Selesai!</h2>
+  <p id="modaltext"></p>
+  <button class="primary" id="modalok">Kembali ke pos</button>
+ </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let state = {
+ money:45000,
+ day:1,
+ energy:82,
+ hunger:75,
+ health:100,
+ fuel:78,
+ engine:90,
+ bike:0,
+ rep:0,
+ tab:'missions',
+ mission:null
+};
+
+const bikes = [
+ {
+  name:'Bebek Tua',
+  price:0,
+  tank:100,
+  speed:1,
+  capacity:1,
+  desc:'Motor awal. Murah dirawat, tapi lambat.'
+ },
+ {
+  name:'Matic Harian',
+  price:180000,
+  tank:125,
+  speed:1.18,
+  capacity:1.15,
+  desc:'Irit dan lincah untuk jalan kota.'
+ },
+ {
+  name:'Sport 150',
+  price:520000,
+  tank:150,
+  speed:1.38,
+  capacity:1.3,
+  desc:'Cepat, cocok untuk pesanan jauh.'
+ },
+ {
+  name:'Touring Pro',
+  price:1100000,
+  tank:190,
+  speed:1.5,
+  capacity:1.55,
+  desc:'Tangki besar dan stabil untuk misi ekstrem.'
+ }
+];
+
+const jobs = [
+ {
+  name:'Antar nasi uduk',
+  distance:75,
+  pay:15000,
+  diff:'Mudah',
+  risk:1,
+  fuel:18,
+  time:65
+ },
+ {
+  name:'Paket elektronik',
+  distance:115,
+  pay:35000,
+  diff:'Sedang',
+  risk:2,
+  fuel:30,
+  time:78
+ },
+ {
+  name:'Dokumen kilat',
+  distance:155,
+  pay:65000,
+  diff:'Sulit',
+  risk:3,
+  fuel:43,
+  time:88
+ },
+ {
+  name:'Obat darurat',
+  distance:205,
+  pay:120000,
+  diff:'Ekstrem',
+  risk:4,
+  fuel:58,
+  time:98
+ }
+];
+
+let tab = 'missions';
+let game = null;
+let raf = 0;
+let keys = {};
+
+function fmt(n) {
+ return 'Rp' + Math.round(n).toLocaleString('id-ID');
+}
+
+function clamp(n,a,b) {
+ return Math.max(a,Math.min(b,n));
+}
+
+function stats() {
+ let s = [
+  ['💵 UANG',fmt(state.money)],
+  ['⚡ ENERGI',state.energy+'%'],
+  ['🍜 LAPAR',state.hunger+'%'],
+  ['⛽ BENSIN',state.fuel+'%']
+ ];
+
+ $('stats').innerHTML = s.map(x => `
+  <div class="stat">
+   <b>${x[0]}</b>
+   <strong>${x[1]}</strong>
+   <div class="bar">
+    <i style="width:${x[1].includes('%')?parseInt(x[1]):100}%;
+    background:${x[0].includes('LAPAR')&&state.hunger<30?'#f05b55':'#75d879'}"></i>
+   </div>
+  </div>
+ `).join('');
+
+ $('day').textContent = state.day;
+ $('level').textContent = state.rep>5
+  ? 'KURIR ANDALAN'
+  : 'KURIR PEMULA';
+}
+
+function render() {
+ stats();
+
+ document.querySelectorAll('[data-tab]').forEach(b => {
+  b.classList.toggle('active',b.dataset.tab===tab);
+ });
+
+ let c = $('tabcontent');
+
+ // MENU PESANAN
+ if(tab==='missions') {
+  c.innerHTML = `
+   <div class="grid">
+    <div class="card">
+     <h3>📋 Papan Pesanan</h3>
+     <p>Pilih pekerjaan. Risiko dan hadiah meningkat seiring jarak.</p>
+
+     ${jobs.map((j,i)=>`
+      <div class="mission">
+       <div>
+        <b>${j.name}</b>
+        <div class="small muted">
+         ${j.distance} km • ${j.time} detik • ${j.fuel}% bensin
+        </div>
+        <span class="pill ${i===0?'easy':i===1?'mid':'hard'}">
+         ${j.diff}
+        </span>
+       </div>
+       <div style="text-align:right">
+        <b style="color:#ffdc72">${fmt(j.pay)}</b><br>
+        <button class="primary" onclick="startMission(${i})">Ambil</button>
+       </div>
+      </div>
+     `).join('')}
+    </div>
+
+    <div>
+     <div class="card">
+      <h3>🏍️ Motor aktif</h3>
+      <div style="font-size:32px">🏍️</div>
+      <b>${bikes[state.bike].name}</b>
+      <p>${bikes[state.bike].desc}</p>
+      <p>Mesin: ${state.engine}% • Bensin: ${state.fuel}%</p>
+      <button onclick="setTab('garage')">Ke bengkel</button>
+     </div>
+
+     <div class="card">
+      <h3>📌 Catatan kurir</h3>
+      <p>Setiap perjalanan menghabiskan bensin dan energi. Kalau lapar atau kesehatan terlalu rendah, perjalanan jadi lebih berbahaya.</p>
+      <p class="small muted">
+       Reputasi: ${state.rep} • Hari ke-${state.day}
+      </p>
+     </div>
+    </div>
+   </div>
+  `;
+ }
+
+ // MENU BENGKEL
+ if(tab==='garage') {
+  c.innerHTML = `
+   <div class="grid">
+    <div class="card">
+     <h3>🔩 Upgrade sparepart</h3>
+
+     ${[
+      ['Mesin',95000,'engine','+ performa dan daya tahan'],
+      ['Ban',55000,'tire','+ kendali menghindari rintangan'],
+      ['Rem',65000,'brake','+ kontrol saat mengerem'],
+      ['Tangki bensin',85000,'tank','+ kapasitas bensin']
+     ].map(([n,p,k,d])=>`
+      <div class="mission">
+       <div>
+        <b>${n}</b>
+        <div class="small muted">${d}</div>
+       </div>
+       <div>
+        <b>${fmt(p)}</b><br>
+        <button onclick="upgrade('${k}',${p})">Upgrade</button>
+       </div>
+      </div>
+     `).join('')}
+
+     <p class="small muted">
+      Upgrade meningkatkan peluang bertahan di jalan.
+     </p>
+    </div>
+
+    <div class="card">
+     <h3>🏪 Dealer motor</h3>
+
+     ${bikes.map((b,i)=>`
+      <div class="mission">
+       <div>
+        <b>${b.name} ${i===state.bike?'(Aktif)':''}</b>
+        <p>${b.desc}</p>
+        <span class="small muted">
+         Tangki ${b.tank} • Kecepatan x${b.speed}
+        </span>
+       </div>
+
+       <div>
+        ${i===state.bike
+         ? '<span class="pill easy">Dipakai</span>'
+         : `<b>${fmt(b.price)}</b><br>
+            <button ${state.money<b.price?'disabled':''}
+            onclick="buyBike(${i})">
+            ${i<state.bike?'Dimiliki':'Beli'}
+            </button>`
+        }
+       </div>
+      </div>
+     `).join('')}
+    </div>
+   </div>
+  `;
+ }
+
+ // MENU KEBUTUHAN
+ if(tab==='life') {
+  c.innerHTML = `
+   <div class="grid">
+    <div class="card">
+     <h3>🍛 Warung & istirahat</h3>
+
+     <div class="mission">
+      <div>
+       <b>Nasi + air mineral</b>
+       <p class="small muted">Pulihkan lapar dan sedikit energi.</p>
+      </div>
+      <div>
+       <b>${fmt(8000)}</b><br>
+       <button onclick="buyNeed('food')">Makan</button>
+      </div>
+     </div>
+
+     <div class="mission">
+      <div>
+       <b>Istirahat di kos</b>
+       <p class="small muted">Pulihkan energi dan kesehatan.</p>
+      </div>
+      <div>
+       <b>${fmt(12000)}</b><br>
+       <button onclick="buyNeed('rest')">Istirahat</button>
+      </div>
+     </div>
+
+     <div class="mission">
+      <div>
+       <b>Isi bensin</b>
+       <p class="small muted">Isi sampai penuh. Jangan sampai mogok di jalan.</p>
+      </div>
+      <div>
+       <b>${fmt(500*(bikes[state.bike].tank-state.fuel))}</b><br>
+       <button class="gold" onclick="refuel()">Isi bensin</button>
+      </div>
+     </div>
+    </div>
+
+    <div class="card">
+     <h3>❤️ Kondisi tubuh</h3>
+
+     ${[
+      ['Energi',state.energy],
+      ['Lapar',state.hunger],
+      ['Kesehatan',state.health],
+      ['Bensin',state.fuel],
+      ['Mesin',state.engine]
+     ].map(([n,v])=>`
+      <p><b>${n}</b> — ${v}%</p>
+      <div class="bar">
+       <i style="width:${v}%;
+       background:${v<30?'#f05b55':'#75d879'}"></i>
+      </div>
+     `).join('')}
+
+     <p class="small muted">
+      Jika lapar atau energi habis, risiko kecelakaan meningkat.
+     </p>
+    </div>
+   </div>
+  `;
+ }
+
+ // MENU DONASI
+ if(tab==='donate') {
+  c.innerHTML = `
+   <div class="grid">
+    <div class="card">
+     <h3>❤️ Berbagi di jalan</h3>
+     <p>Donasi untuk dapur umum atau bantuan warga. Donasi meningkatkan reputasi, tetapi uangmu berkurang.</p>
+
+     ${[5000,15000,30000].map(n=>`
+      <div class="mission">
+       <b>${fmt(n)}</b>
+       <button class="good" onclick="donate(${n})">Donasi</button>
+      </div>
+     `).join('')}
+    </div>
+
+    <div class="card">
+     <h3>⭐ Reputasi kurir</h3>
+     <div style="font-size:36px">🤝</div>
+     <b>${state.rep} poin</b>
+     <p>Reputasi adalah catatan kebaikan dan pengalamanmu. Terus bekerja dan berbagi.</p>
+    </div>
+   </div>
+  `;
+ }
+}
+
+function setTab(t) {
+ tab=t;
+ render();
+}
+
+document.querySelectorAll('[data-tab]').forEach(b=>{
+ b.onclick=()=>setTab(b.dataset.tab);
+});
+
+function toast(title,msg) {
+ $('modaltitle').textContent=title;
+ $('modaltext').textContent=msg;
+ $('modal').classList.add('show');
+}
+
+$('modalok').onclick=()=>{
+ $('modal').classList.remove('show');
+ game=null;
+ $('driving').style.display='none';
+ $('management').style.display='block';
+ render();
+};
+
+// MAKAN DAN ISTIRAHAT
+function buyNeed(type) {
+ let p=type==='food'?8000:12000;
+
+ if(state.money<p)
+  return toast('Uang kurang','Ambil pesanan dulu untuk mendapat komisi.');
+
+ state.money-=p;
+
+ if(type==='food') {
+  state.hunger=clamp(state.hunger+48,0,100);
+  state.energy=clamp(state.energy+8,0,100);
+ } else {
+  state.energy=clamp(state.energy+55,0,100);
+  state.health=clamp(state.health+20,0,100);
+ }
+
+ render();
+}
+
+// ISI BENSIN
+function refuel() {
+ let cap=bikes[state.bike].tank;
+ let need=cap-state.fuel;
+ let p=need*500;
+
+ if(need<1)
+  return toast('Tangki penuh','Bensinmu masih cukup.');
+
+ if(state.money<p)
+  return toast('Uang kurang','Kamu belum punya cukup uang untuk mengisi bensin.');
+
+ state.money-=p;
+ state.fuel=cap;
+ render();
+}
+
+// DONASI
+function donate(n) {
+ if(state.money<n)
+  return toast('Uang kurang','Kamu belum mampu memberi donasi sebesar itu.');
+
+ state.money-=n;
+ state.rep+=Math.ceil(n/5000);
+ render();
+
+ toast('Terima kasih!','Donasimu membantu warga dan menambah reputasi.');
+}
+
+// UPGRADE MOTOR
+function upgrade(k,p) {
+ if(state.money<p)
+  return toast('Uang kurang','Komisi belum cukup untuk upgrade.');
+
+ state.money-=p;
+
+ if(k==='engine')
+  state.engine=clamp(state.engine+25,0,100);
+
+ if(k==='tank')
+  bikes[state.bike].tank+=25;
+
+ if(k==='tire'||k==='brake')
+  state.engine=clamp(state.engine+10,0,100);
+
+ render();
+}
+
+// BELI MOTOR
+function buyBike(i) {
+ let b=bikes[i];
+
+ if(state.money<b.price)
+  return toast('Uang kurang','Kumpulkan komisi lebih banyak.');
+
+ if(i<state.bike)
+  return toast('Sudah dimiliki','Motor ini pernah kamu beli.');
+
+ state.money-=b.price;
+ state.bike=i;
+ state.fuel=Math.min(state.fuel,b.tank);
+
+ render();
+}
+
+// MULAI MISI
+function startMission(i) {
+ let j=jobs[i];
+
+ if(state.energy<15||state.hunger<10||state.health<20)
+  return toast('Kondisi tidak siap','Makan dan istirahat dulu sebelum mengambil pesanan.');
+
+ if(state.fuel<j.fuel)
+  return toast('Bensin tidak cukup','Isi bensin dulu. Misi ini membutuhkan sekitar '+j.fuel+'%.');
+
+ if(state.engine<15)
+  return toast('Motor perlu servis','Kondisi mesin terlalu buruk. Upgrade/servis dahulu.');
+
+ state.mission=j;
+
+ game={
+  x:390,
+  lane:1,
+  dist:0,
+  time:j.time,
+  obstacles:[],
+  spawn:0,
+  over:false,
+  speed:2.6*bikes[state.bike].speed,
+  score:0,
+  hit:0
+ };
+
+ $('management').style.display='none';
+ $('driving').style.display='block';
+ $('destination').textContent=j.name;
+ $('target').textContent=j.distance;
+ $('drivehint').textContent='Gunakan ← → atau tombol. Hindari mobil dan lubang!';
+
+ loop();
+}
+
+// KONTROL MOTOR
+function move(d) {
+ if(!game)return;
+ game.x=clamp(game.x+d*35,95,705);
+}
+
+$('left').onclick=()=>move(-1);
+$('right').onclick=()=>move(1);
+
+$('slow').onpointerdown=()=>keys.slow=true;
+$('slow').onpointerup=()=>keys.slow=false;
+
+$('boost').onpointerdown=()=>keys.boost=true;
+$('boost').onpointerup=()=>keys.boost=false;
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='a')move(-1);
+ if(e.key==='ArrowRight'||e.key==='d')move(1);
+ if(e.key==='ArrowDown')keys.slow=true;
+ if(e.key==='ArrowUp'||e.key===' ')keys.boost=true;
+});
+
+document.addEventListener('keyup',e=>{
+ if(e.key==='ArrowDown')keys.slow=false;
+ if(e.key==='ArrowUp'||e.key===' ')keys.boost=false;
+});
+
+$('quit').onclick=()=>finish(false,'Kamu membatalkan pesanan. Tidak ada komisi yang didapat.');
+
+// CANVAS GAME
+const cv=$('road');
+const ctx=cv.getContext('2d');
+
+let last=0;
+
+function rect(x,y,w,h,c) {
+ ctx.fillStyle=c;
+ ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+}
+
+function draw() {
+ let g=game;
+ if(!g)return;
+
+ let w=800,h=420;
+
+ // LANGIT
+ rect(0,0,w,h,'#79c7e7');
+ rect(0,0,w,140,'#75b9d6');
+
+ // GEDUNG
+ for(let i=0;i<8;i++) {
+  rect(i*110,80+(i%3)*12,55,90,'#4b7192');
+  rect(i*110+8,90+(i%3)*12,8,8,'#ffdf79');
+  rect(i*110+25,90+(i%3)*12,8,8,'#ffdf79');
+ }
+
+ // RUMPUT DAN JALAN
+ rect(0,165,w,255,'#34734b');
+ rect(75,150,650,270,'#444b5c');
+ rect(85,150,630,270,'#555d6d');
+
+ // GARIS JALAN
+ for(let y=-30;y<450;y+=75) {
+  rect(395,y+g.dist%75,10,38,'#f8e8aa');
+ }
+
+ rect(70,150,12,270,'#d9c6a2');
+ rect(718,150,12,270,'#d9c6a2');
+
+ // POHON
+ for(let i=0;i<5;i++) {
+  let x=20+i*155;
+  rect(x,118,55,35,'#3f8a4d');
+  rect(x+10,105,38,24,'#55aa5a');
+ }
+
+ // RINTANGAN
+ g.obstacles.forEach(o=>{
+  if(o.type==='car') {
+   rect(o.x,o.y,62,35,'#d84e4b');
+   rect(o.x+10,o.y-9,42,14,'#8ed0e6');
+   rect(o.x+5,o.y+28,12,10,'#202638');
+   rect(o.x+45,o.y+28,12,10,'#202638');
+  } else {
+   rect(o.x,o.y,48,12,'#161923');
+   rect(o.x+8,o.y+4,30,4,'#aeb4b9');
+  }
+ });
+
+ // MOTOR KURIR
+ rect(g.x-17,322,36,42,'#171e2c');
+ rect(g.x-22,354,18,18,'#101522');
+ rect(g.x+10,354,18,18,'#101522');
+ rect(g.x-16,334,32,19,'#e44d45');
+ rect(g.x-8,319,18,15,'#f4c34d');
+ rect(g.x-4,301,18,19,'#263c57');
+ rect(g.x-7,290,24,16,'#d94742');
+ rect(g.x+8,291,5,6,'#fff0c7');
+ rect(g.x+19,331,8,6,'#fff4a0');
+
+ // HEADER CANVAS
+ rect(0,0,800,38,'#17233c');
+ ctx.fillStyle='#fff';
+ ctx.font='bold 16px Nunito';
+ ctx.fillText('KURIR MELAJU • HINDARI RINTANGAN',18,25);
+}
+
+// LOOP GAME
+function loop(ts=0) {
+ if(!game)return;
+
+ let g=game;
+ let dt=Math.min((ts-last)/16.67||1,2);
+ last=ts;
+
+ let speed=g.speed*(keys.slow?.58:keys.boost?1.45:1);
+
+ g.dist+=speed*.025*dt;
+ g.time-=dt/60;
+ g.spawn+=dt;
+
+ // SPAWN RINTANGAN
+ if(g.spawn>Math.max(23,55-g.mission.risk*6)) {
+  g.spawn=0;
+
+  let lane=[130,300,470,610][Math.floor(Math.random()*4)];
+
+  g.obstacles.push({
+   x:lane,
+   y:-45,
+   type:Math.random()<.62?'car':'hole'
+  });
+ }
+
+ // GERAKAN RINTANGAN
+ g.obstacles.forEach(o=>{
+  o.y+=speed*2.3*dt;
+ });
+
+ g.obstacles=g.obstacles.filter(o=>o.y<450);
+
+ // TABRAKAN
+ for(let o of g.obstacles) {
+  if(o.y>300&&o.y<365&&Math.abs((o.x+25)-g.x)<43&&!o.hit) {
+   o.hit=true;
+   g.hit++;
+
+   state.health=clamp(state.health-8,0,100);
+   state.engine=clamp(state.engine-5,0,100);
+   g.dist-=9;
+
+   if(g.hit>=3) {
+    finish(false,'Tiga kali tabrakan! Motor terlalu rusak untuk melanjutkan.');
+    return;
+   }
+  }
+ }
+
+ // KONSUMSI BENSIN
+ state.fuel=clamp(
+  state.fuel-(.025+(keys.boost?.035:0))*dt,
+  0,
+  bikes[state.bike].tank
+ );
+
+ if(state.fuel<=0) {
+  finish(false,'Bensin habis! Kamu mogok di tengah jalan.');
+  return;
+ }
+
+ if(state.health<=0) {
+  finish(false,'Kondisimu terlalu buruk untuk melanjutkan.');
+  return;
+ }
+
+ if(g.dist>=g.mission.distance) {
+  finish(true,'Pesanan berhasil diantar!');
+  return;
+ }
+
+ if(g.time<=0) {
+  finish(false,'Waktu habis. Pelanggan membatalkan pesanan.');
+  return;
+ }
+
+ draw();
+
+ $('fuelgame').textContent=Math.round(state.fuel)+'%';
+ $('fuelbar').style.width=(state.fuel/bikes[state.bike].tank*100)+'%';
+ $('timer').textContent=Math.max(0,Math.ceil(g.time));
+ $('distance').textContent=Math.floor(g.dist);
+
+ requestAnimationFrame(loop);
+}
+
+// HASIL MISI
+function finish(win,msg) {
+ if(!game)return;
+
+ let j=state.mission;
+
+ cancelAnimationFrame(raf);
+ game=null;
+
+ if(win) {
+  let bonus=Math.max(0,Math.round((j.time-(j.time-20))*100));
+
+  let pay=j.pay+Math.round(j.pay*(state.engine/100)*.08);
+
+  state.money+=pay;
+  state.rep+=1;
+  state.energy=clamp(state.energy-18-j.risk*3,0,100);
+  state.hunger=clamp(state.hunger-15-j.risk*2,0,100);
+  state.health=clamp(state.health-4,0,100);
+  state.day++;
+
+  toast(
+   '📦 Pesanan terkirim!',
+   msg+' Komisi: '+fmt(pay)+'. Reputasi +1.'
+  );
+
+ } else {
+  state.energy=clamp(state.energy-12,0,100);
+  state.hunger=clamp(state.hunger-10,0,100);
+
+  toast(
+   'Misi gagal',
+   msg+' Biaya dan waktu tetap terpakai.'
+  );
+ }
+
+ stats();
+}
+
+$('management').style.display='block';
+render();
+$('management').style.display='block';
+$('driving').style.display='none';
+
+</script>
+</body>
+</html>
