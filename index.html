@@ -3,642 +3,452 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Kurir Motor 8 Bit</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIXEL COURIER - Road to Pro</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#10182b;color:#fff;font-family:Arial,sans-serif;padding:10px}
-button{background:#354c73;color:white;border:2px solid #8199bd;border-bottom:5px solid #243653;border-radius:8px;padding:12px;font-weight:bold;cursor:pointer}
-button:active{transform:translateY(2px)}
-.container{max-width:850px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-h1{font-size:17px;color:#ffdc72;margin:5px 0}
-.panel{background:#1b2c49;border:2px solid #536b91;border-radius:10px;padding:12px;margin-bottom:12px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.stat{background:#0c172b;padding:10px;border-radius:7px;font-size:11px}
-.stat b{display:block;font-size:15px;margin-top:5px}
-.tabs{display:flex;gap:5px;margin:12px 0;flex-wrap:wrap}
-.tabs button{flex:1}
-.active{background:#d99c29;color:#182035}
-.card{background:#263958;padding:12px;border-radius:8px;margin:8px 0}
-.card h3{color:#ffdc72;margin:0 0 10px}
-.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #526789}
-.small{font-size:11px;color:#afc1d9}
-.game-title{color:#ffdc72;font-weight:bold;margin-bottom:10px}
-canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#87ceeb}
-.game-wrap{border:3px solid #8199bd;border-radius:8px;overflow:hidden}
-.game-info{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:9px 0}
-.game-info div{background:#0c172b;padding:9px;text-align:center;border-radius:6px;font-size:12px}
-.bar{height:8px;background:#39465e;border-radius:5px;overflow:hidden}
-.bar span{display:block;height:100%;background:#e7b63e}
-.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:13px}
-.controls button{height:65px;font-size:23px;touch-action:none;user-select:none}
-.gas{background:#a46d19}
-.brake{background:#405d8a}
-.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
-.modal.show{display:flex}
-.modalbox{background:#1b2c49;border:3px solid #8199bd;border-radius:12px;padding:20px;text-align:center;width:100%;max-width:360px}
-.modalbox h2{color:#ffdc72}
-@media(max-width:500px){
-body{padding:6px}
-.stats{grid-template-columns:repeat(2,1fr)}
-h1{font-size:14px}
-.controls button{height:68px}
-}
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:#fff;font-family:monospace}
+button{font-family:inherit;cursor:pointer;border:0;padding:11px;background:#e8b84c;color:#241b12;font-weight:bold}
+button:disabled{opacity:.4;cursor:not-allowed}
+#app{max-width:1150px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{color:#f6c85c;margin:5px 0;font-size:clamp(20px,4vw,32px)}
+.panel{background:#202b40;border:3px solid #435675;padding:12px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:#141e30;padding:10px;border:2px solid #34445e;font-size:12px}
+.stat b{display:block;color:#f6c85c;font-size:17px;margin-top:5px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tabs button{flex:1;min-width:100px}
+.screen{display:none}.screen.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item{background:#182338;border:2px solid #435675;padding:12px}
+.item h3{color:#f6c85c;margin:4px 0 9px}
+.item p{font-size:12px;line-height:1.6;color:#c8d4e8}
+.item button{width:100%;margin-top:8px}
+#gameWrap{position:relative;width:100%;border:4px solid #627796;background:#111}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:2px 2px #000;font-size:12px}
+#message{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#101522eF;border:3px solid #f6c85c;padding:15px;text-align:center;display:none;min-width:220px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.controls button{font-size:20px;padding:17px;touch-action:none}
+.controls button:first-child{grid-column:1}
+.controls button:nth-child(2){grid-column:2}
+.controls button:nth-child(3){grid-column:3}
+.small{font-size:11px;color:#aabbd5}
+.bar{height:9px;background:#0c1422;margin:5px 0 10px}
+.bar span{display:block;height:100%;background:#62d68a}
+#log{height:120px;overflow:auto;background:#101a2b;padding:10px;font-size:11px;line-height:1.8}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}#app{padding:7px}}
 </style>
 </head>
-
 <body>
-<div class="container">
-
+<div id="app">
 <header>
-<div>
-<h1>🏍 KURIR MOTOR</h1>
-<div class="small">8 BIT DELIVERY SIMULATOR</div>
-</div>
-<div>HARI <b id="day">1</b></div>
+ <div><h1>🏍 PIXEL COURIER</h1><div class="small">ROAD TO PROFESSIONAL COURIER</div></div>
+ <div id="rank">KURIR PEMULA</div>
 </header>
 
-<div class="stats" id="stats"></div>
+<div class="panel stats">
+ <div class="stat">UANG<b id="money">Rp 0</b></div>
+ <div class="stat">LEVEL<b id="level">1</b></div>
+ <div class="stat">REPUTASI<b id="rep">0</b></div>
+ <div class="stat">HARI<b id="day">1</b></div>
+ <div class="stat">ENERGI<b id="energy">100%</b></div>
+ <div class="stat">LAPAR<b id="hunger">100%</b></div>
+ <div class="stat">BAHAN BAKAR<b id="fuel">100%</b></div>
+ <div class="stat">XP<b id="xp">0 / 100</b></div>
+</div>
 
-<section class="panel" id="menu">
-<h3 style="color:#ffdc72">POS KURIR</h3>
 <div class="tabs">
-<button class="active" onclick="tab('missions',this)">📦 Misi</button>
-<button onclick="tab('garage',this)">🔧 Bengkel</button>
-<button onclick="tab('life',this)">🍜 Kebutuhan</button>
-<button onclick="tab('donate',this)">❤️ Donasi</button>
+ <button onclick="showTab('missions')">📦 MISI</button>
+ <button onclick="showTab('garage')">🔧 GARASI</button>
+ <button onclick="showTab('life')">🍜 KEHIDUPAN</button>
+ <button onclick="showTab('world')">🗺 WILAYAH</button>
+ <button onclick="showTab('business')">🏢 BISNIS</button>
 </div>
-<div id="content"></div>
+
+<section id="missions" class="screen active">
+ <div class="panel">
+  <h2>📦 Papan Pekerjaan</h2>
+  <p class="small">Selesaikan pengiriman untuk mendapat uang, XP, dan reputasi. Misi baru akan terus tersedia.</p>
+  <div id="missionList" class="grid"></div>
+ </div>
 </section>
 
-<section class="panel" id="gameScreen" hidden>
-<div class="game-title" id="missionName">ANTAR PESANAN</div>
-<div class="game-wrap">
-<canvas id="canvas" width="800" height="520"></canvas>
-</div>
-<div class="game-info">
-<div>⛽ <b id="fuelText">100%</b></div>
-<div>⏱ <b id="timeText">60</b></div>
-<div>📦 <b id="distanceText">0</b></div>
-</div>
-<div class="bar"><span id="fuelBar" style="width:100%"></span></div>
-<div class="controls">
-<button id="left">⬅️</button>
-<button class="brake" id="brake">🐢</button>
-<button class="gas" id="gas">⚡</button>
-<button id="right">➡️</button>
-</div>
-<p class="small">Tahan tombol untuk mengendalikan motor. Hindari mobil dan lubang!</p>
-<button style="width:100%" onclick="giveUp()">Batalkan Pesanan</button>
+<section id="garage" class="screen">
+ <div class="panel">
+  <h2>🔧 Garasi Motor</h2>
+  <div id="garageList" class="grid"></div>
+  <h2>Upgrade Komponen</h2>
+  <div id="upgradeList" class="grid"></div>
+ </div>
 </section>
 
-</div>
+<section id="life" class="screen">
+ <div class="panel">
+  <h2>🍜 Kebutuhan Kurir</h2>
+  <div class="grid">
+   <div class="item"><h3>Makan</h3><p>Isi energi dan hilangkan rasa lapar.</p><button onclick="eat()">BELI MAKAN - Rp 15.000</button></div>
+   <div class="item"><h3>Istirahat</h3><p>Tidur untuk memulihkan tenaga dan melewati hari.</p><button onclick="rest()">ISTIRAHAT</button></div>
+   <div class="item"><h3>Isi Bensin</h3><p>Isi bahan bakar motor.</p><button onclick="refuel()">ISI BENSIN - Rp 10.000</button></div>
+   <div class="item"><h3>Perbaikan</h3><p>Perbaiki kondisi mesin motor.</p><button onclick="repair()">SERVIS - Rp 20.000</button></div>
+  </div>
+ </div>
+</section>
 
-<div class="modal" id="modal">
-<div class="modalbox">
-<h2 id="modalTitle"></h2>
-<p id="modalMessage"></p>
-<button onclick="closeModal()">Kembali ke Menu</button>
+<section id="world" class="screen">
+ <div class="panel"><h2>🗺 Peta Wilayah</h2><div id="worldList" class="grid"></div></div>
+</section>
+
+<section id="business" class="screen">
+ <div class="panel">
+  <h2>🏢 Bangun Perusahaan</h2>
+  <p class="small">Setelah punya cukup uang dan reputasi, kamu bisa membuka usaha ekspedisi sendiri.</p>
+  <div id="businessInfo"></div>
+ </div>
+</section>
+
+<section id="play" class="screen">
+ <div class="panel">
+  <h2 id="missionTitle">Pengiriman</h2>
+  <div id="gameWrap">
+   <canvas id="game" width="800" height="500"></canvas>
+   <div id="hud"><span id="gameDistance">JARAK 0 M</span><span id="gameFuel">BBM 100%</span></div>
+   <div id="message"></div>
+  </div>
+  <div class="controls">
+   <button id="left">◀</button><button id="gas">▲ GAS</button><button id="right">▶</button>
+  </div>
+  <p class="small">Keyboard: A/D atau ←/→ untuk belok, W/↑ untuk gas. Hindari mobil dan lubang. Gunakan rem dengan tombol S/↓.</p>
+  <button onclick="quitMission()" style="background:#d66b64">BATALKAN MISI</button>
+ </div>
+</section>
+
+<div class="panel">
+ <h3>📜 Catatan Perjalanan</h3>
+ <div id="log">Selamat datang, kurir! Ambil misi pertamamu.</div>
 </div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const money=v=>"Rp"+Math.round(v).toLocaleString("id-ID");
-
-const state={
- money:45000,day:1,energy:85,hunger:80,
- health:100,fuel:80,engine:100,bike:0,
- reputation:0,tire:0,brakes:0
-};
+const fmt=n=>'Rp '+Math.floor(n).toLocaleString('id-ID');
 
 const bikes=[
-{name:"Bebek Tua",price:0,speed:1,tank:100},
-{name:"Matic Harian",price:180000,speed:1.15,tank:125},
-{name:"Sport 150",price:520000,speed:1.35,tank:150},
-{name:"Touring Pro",price:1100000,speed:1.5,tank:190}
+ {name:'Bebek Tua',price:0,speed:1,tank:100},
+ {name:'Matic Harian',price:180000,speed:1.15,tank:120},
+ {name:'Sport 150',price:550000,speed:1.35,tank:140},
+ {name:'Touring Pro',price:1300000,speed:1.6,tank:180},
+ {name:'Super Courier',price:3000000,speed:1.9,tank:220}
 ];
 
-const missions=[
-{name:"Antar nasi uduk",distance:75,reward:15000,fuel:18,time:70,risk:1},
-{name:"Paket elektronik",distance:115,reward:35000,fuel:30,time:85,risk:2},
-{name:"Dokumen penting",distance:155,reward:65000,fuel:43,time:100,risk:3},
-{name:"Obat darurat",distance:205,reward:120000,fuel:58,time:120,risk:4}
+const areas=[
+ {name:'Kampung Damai',unlock:1,difficulty:1,desc:'Jalan sederhana dan lalu lintas ringan.'},
+ {name:'Kota Pixel',unlock:3,difficulty:1.4,desc:'Gedung tinggi dan kendaraan lebih padat.'},
+ {name:'Kawasan Industri',unlock:6,difficulty:1.8,desc:'Truk besar dan jalan rusak.'},
+ {name:'Pegunungan',unlock:10,difficulty:2.2,desc:'Jalan berliku dan tanjakan.'},
+ {name:'Metropolis',unlock:15,difficulty:2.8,desc:'Kota besar dengan tantangan ekstrem.'}
 ];
 
-let currentTab="missions";
-let game=null,raf=0,last=0;
-let obstacles=[];
-let keys={left:false,right:false,gas:false,brake:false};
+const missionsTypes=[
+ ['Dokumen Penting','Dokumen',1.0],
+ ['Makanan Panas','Makanan',1.15],
+ ['Paket Elektronik','Elektronik',1.3],
+ ['Barang Pecah Belah','Fragile',1.45],
+ ['Paket Ekspres','Ekspres',1.6],
+ ['Pengiriman Rahasia','Khusus',1.8]
+];
 
-function updateStats(){
-$("day").textContent=state.day;
-$("stats").innerHTML=[
-["💰 UANG",money(state.money)],
-["⚡ ENERGI",state.energy+"%"],
-["🍜 LAPAR",state.hunger+"%"],
-["⛽ BENSIN",state.fuel.toFixed(0)+"%"]
-].map(x=>`<div class="stat">${x[0]}<b>${x[1]}</b></div>`).join("");
-}
+let s={
+ money:45000,level:1,xp:0,rep:0,day:1,
+ energy:100,hunger:100,fuel:100,health:100,
+ bike:0,upgrades:{engine:0,tire:0,brake:0,tank:0},
+ area:0,business:0,missions:0
+};
+let active=null,game=null,keys={};
 
-function tab(name,button){
-currentTab=name;
-document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
-button.classList.add("active");
-render();
+function log(t){
+ $('log').innerHTML='> '+t+'<br>'+ $('log').innerHTML;
 }
-
-function render(){
-updateStats();
-let c=$("content");
-
-if(currentTab==="missions"){
-c.innerHTML=`
-<h3>Daftar Pesanan</h3>
-${missions.map((m,i)=>`
-<div class="card">
-<b>${m.name}</b>
-<p class="small">Jarak ${m.distance} km • Bensin ${m.fuel}% • Risiko ${m.risk}/4</p>
-<p style="color:#ffdc72">${money(m.reward)}</p>
-<button onclick="startMission(${i})">AMBIL MISI</button>
-</div>`).join("")}
-<div class="card">
-<h3>🏍 Motor Aktif</h3>
-${bikes[state.bike].name}
-</div>`;
+function xpNeed(){return s.level*100}
+function addXP(n){
+ s.xp+=n;
+ while(s.xp>=xpNeed()){
+  s.xp-=xpNeed();s.level++;
+  s.money+=s.level*10000;
+  log('LEVEL NAIK! Kamu sekarang level '+s.level+'. Bonus Rp '+fmt(s.level*10000));
+ }
 }
-
-if(currentTab==="garage"){
-c.innerHTML=`
-<h3>Bengkel Motor</h3>
-${[
-["Upgrade Mesin",95000,"engine"],
-["Upgrade Ban",55000,"tire"],
-["Upgrade Rem",65000,"brakes"],
-["Upgrade Tangki",85000,"tank"]
-].map(x=>`<div class="item"><b>${x[0]}</b><button onclick="upgrade('${x[2]}',${x[1]})">${money(x[1])}</button></div>`).join("")}
-<h3>Dealer Motor</h3>
-${bikes.map((b,i)=>`<div class="item"><div><b>${b.name}</b><div class="small">Kecepatan ${b.speed} • Tangki ${b.tank}</div></div>
-${i===state.bike?"AKTIF":`<button onclick="buyBike(${i})">${money(b.price)}</button>`}</div>`).join("")}`;
+function rank(){
+ return s.level>=20?'LEGENDA KURIR':s.level>=15?'KURIR ELITE':s.level>=10?'KURIR PROFESIONAL':s.level>=5?'KURIR ANDAL':'KURIR PEMULA';
 }
-
-if(currentTab==="life"){
-c.innerHTML=`
-<h3>Kebutuhan Kurir</h3>
-<div class="item"><b>🍜 Makan (+45 lapar)</b><button onclick="eat()">Rp8.000</button></div>
-<div class="item"><b>🛏 Istirahat (+60 energi)</b><button onclick="rest()">Rp12.000</button></div>
-<div class="item"><b>⛽ Isi bensin penuh</b><button onclick="refuel()">ISI</button></div>
-<div class="card">Energi: ${state.energy}%<br>Lapar: ${state.hunger}%<br>Kesehatan: ${state.health}%<br>Mesin: ${state.engine}%</div>`;
+function update(){
+ ['money','level','rep','day','energy','hunger','fuel'].forEach(k=>{
+  $(k).textContent=k==='money'?fmt(s[k]):['energy','hunger','fuel'].includes(k)?Math.floor(s[k])+'%':s[k];
+ });
+ $('xp').textContent=s.xp+' / '+xpNeed();
+ $('rank').textContent=rank();
+ renderAll();
 }
-
-if(currentTab==="donate"){
-c.innerHTML=`
-<h3>❤️ Donasi</h3>
-<p>Bantu sesama untuk memperoleh reputasi.</p>
-${[5000,15000,30000].map(v=>`<div class="item"><b>${money(v)}</b><button onclick="donate(${v})">DONASI</button></div>`).join("")}
-<p>Reputasi: ${state.reputation}</p>`;
+function showTab(id){
+ document.querySelectorAll('.screen').forEach(e=>e.classList.remove('active'));
+ $(id).classList.add('active');
+ if(id==='play'&&game)startLoop();
 }
+function makeMissions(){
+ let list=[];
+ for(let i=0;i<6;i++){
+  let area=Math.min(areas.length-1,Math.floor(Math.random()*(Math.min(areas.length,s.level/3+1))));
+  let a=areas[area],type=missionsTypes[Math.floor(Math.random()*missionsTypes.length)];
+  let distance=Math.floor((2+Math.random()*5)*a.difficulty*(1+s.level*.06));
+  let reward=Math.floor((12000+distance*6500)*type[2]*(1+s.level*.08));
+  list.push({id:Math.random(),name:type[0],kind:type[1],area,distance,reward,xp:Math.floor(distance*9+20),risk:Math.ceil(a.difficulty*2),fuel:Math.ceil(distance*(.8+Math.random()*.4))});
+ }
+ return list;
 }
-
-function popup(title,msg){
-$("modalTitle").textContent=title;
-$("modalMessage").textContent=msg;
-$("modal").classList.add("show");
+let missionPool=makeMissions();
+function refreshMissions(){
+ missionPool=makeMissions();renderMissions();
 }
-
-function closeModal(){
-$("modal").classList.remove("show");
-if(game){
-game=null;
-cancelAnimationFrame(raf);
-Object.keys(keys).forEach(k=>keys[k]=false);
-$("gameScreen").hidden=true;
-$("menu").hidden=false;
-render();
+function renderMissions(){
+ $('missionList').innerHTML=missionPool.map((m,i)=>`
+ <div class="item"><h3>${m.name}</h3>
+ <p>Wilayah: ${areas[m.area].name}<br>Jarak: ${m.distance} km<br>Bayaran: ${fmt(m.reward)}<br>XP: ${m.xp}<br>Risiko: ${'★'.repeat(m.risk)}</p>
+ <button onclick="acceptMission(${i})">AMBIL MISI</button></div>`).join('');
 }
+function acceptMission(i){
+ let m=missionPool[i];
+ if(s.energy<15||s.hunger<10)return alert('Kondisi tubuh tidak cukup. Makan atau istirahat dulu.');
+ if(s.fuel<m.fuel)return alert('Bensin tidak cukup untuk misi ini. Isi bensin dulu.');
+ if(s.health<25)return alert('Motor terlalu rusak. Servis dulu.');
+ active={...m};
+ game={running:true,x:0,road:0,distance:0,obstacles:[],spawn:0,seconds:0,damage:0,coins:0,finished:false};
+ $('missionTitle').textContent=m.name+' - '+areas[m.area].name;
+ $('message').style.display='none';
+ showTab('play');
+ log('Misi dimulai: '+m.name);
 }
-
-function eat(){
-if(state.money<8000)return popup("Uang kurang","Kamu belum mampu membeli makanan.");
-state.money-=8000;
-state.hunger=clamp(state.hunger+45,0,100);
-state.energy=clamp(state.energy+10,0,100);
-render();
+function finishMission(success){
+ if(!game||game.finished)return;
+ game.finished=true;game.running=false;
+ let bonus=success?Math.floor(active.reward*(1+s.rep/500)):0;
+ if(success){
+  s.money+=bonus;s.rep+=Math.ceil(active.distance*2);
+  addXP(active.xp);
+  s.missions++;s.energy=Math.max(0,s.energy-12);s.hunger=Math.max(0,s.hunger-15);
+  s.day+=Math.max(1,Math.ceil(active.distance/5));
+  if(s.missions%3===0)refreshMissions();
+  log('Pengiriman berhasil! '+fmt(bonus)+' diterima.');
+ }else{
+  log('Misi gagal. Periksa kondisi motor dan bensin.');
+ }
+ $('message').innerHTML=success?
+ '<h2>📦 PAKET TERKIRIM!</h2><p>Bayaran: '+fmt(bonus)+'</p><p>XP: +'+active.xp+'</p><button onclick="backMenu()">LANJUT</button>':
+ '<h2>MISI GAGAL</h2><p>Jarak: '+Math.floor(game.distance*10)/10+' km</p><button onclick="backMenu()">KEMBALI</button>';
+ $('message').style.display='block';update();
 }
-
-function rest(){
-if(state.money<12000)return popup("Uang kurang","Kamu belum mampu beristirahat.");
-state.money-=12000;
-state.energy=clamp(state.energy+60,0,100);
-state.health=clamp(state.health+25,0,100);
-render();
-}
-
-function refuel(){
-let need=100-state.fuel,cost=need*500;
-if(state.money<cost)return popup("Uang kurang","Tidak cukup untuk mengisi bensin.");
-state.money-=cost;
-state.fuel=100;
-render();
-}
-
-function donate(v){
-if(state.money<v)return popup("Uang kurang","Dana donasi tidak mencukupi.");
-state.money-=v;
-state.reputation+=Math.ceil(v/5000);
-render();
-}
-
-function upgrade(type,price){
-if(state.money<price)return popup("Uang kurang","Uang belum cukup.");
-state.money-=price;
-if(type==="engine")state.engine=clamp(state.engine+25,0,100);
-if(type==="tire")state.tire++;
-if(type==="brakes")state.brakes++;
-if(type==="tank")bikes[state.bike].tank+=25;
-render();
-}
-
+function backMenu(){game=null;showTab('missions');update()}
+function quitMission(){if(game&&!game.finished&&confirm('Batalkan misi ini?'))finishMission(false)}
 function buyBike(i){
-if(state.money<bikes[i].price)return popup("Uang kurang","Kumpulkan komisi terlebih dahulu.");
-state.money-=bikes[i].price;
-state.bike=i;
-render();
+ let b=bikes[i];
+ if(i<=s.bike)return;
+ if(s.level<i*3)return alert('Butuh level '+i*3);
+ if(s.money<b.price)return alert('Uang tidak cukup');
+ s.money-=b.price;s.bike=i;s.fuel=Math.min(s.fuel,b.tank);
+ log('Membeli motor '+b.name);update();
 }
-
-/* GAMEPLAY REAR VIEW */
-
-const canvas=$("canvas");
-const ctx=canvas.getContext("2d");
-
-function polygon(points,color){
-ctx.fillStyle=color;
-ctx.beginPath();
-ctx.moveTo(points[0][0],points[0][1]);
-points.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));
-ctx.closePath();
-ctx.fill();
+function upgrade(type){
+ let level=s.upgrades[type],cost=(level+1)*35000;
+ if(s.money<cost)return alert('Uang tidak cukup');
+ if(level>=8)return alert('Upgrade sudah maksimal');
+ s.money-=cost;s.upgrades[type]++;
+ log('Upgrade '+type+' berhasil.');update();
 }
-
-function roadEdges(y){
-let t=y/520;
-let half=45+t*285;
-return [400-half,400+half];
+function eat(){
+ if(s.money<15000)return alert('Uang tidak cukup');
+ s.money-=15000;s.hunger=100;s.energy=Math.min(100,s.energy+30);update();
 }
-
-function drawBackground(){
-let g=game;
-let ctx2=ctx;
-
-// SKY
-ctx.fillStyle="#76c7ed";
-ctx2.fillRect(0,0,800,520);
-
-// SUN
-ctx2.fillStyle="#ffdf80";
-ctx2.fillRect(670,50,65,65);
-
-// DISTANT HILLS
-polygon([[0,220],[100,140],[210,210],[320,130],[450,210],[570,145],[700,205],[800,150],[800,300],[0,300]],"#43865d");
-
-// BUILDINGS
-for(let i=0;i<9;i++){
-let x=i*105;
-let h=65+(i%3)*30;
-ctx2.fillStyle="#8c9a9e";
-ctx2.fillRect(x,235-h,70,h);
-ctx2.fillStyle="#f5d17a";
-for(let j=0;j<3;j++)ctx2.fillRect(x+10+j*18,250-h,8,10);
+function rest(){
+ s.energy=100;s.hunger=Math.max(0,s.hunger-10);s.day++;
+ s.health=Math.min(100,s.health+10);
+ log('Kamu beristirahat. Hari baru dimulai.');update();
 }
-
-// GRASS
-ctx2.fillStyle="#32814b";
-ctx2.fillRect(0,250,800,270);
-
-// ROAD
-let [leftTop,rightTop]=roadEdges(250);
-let [leftBottom,rightBottom]=roadEdges(520);
-
-polygon([[leftTop,250],[rightTop,250],[rightBottom,520],[leftBottom,520]],"#515965");
-
-// ROAD SIDES
-polygon([[leftTop-12,250],[leftTop,250],[leftBottom,520],[leftBottom-30,520]],"#d6c39b");
-polygon([[rightTop,250],[rightTop+12,250],[rightBottom+30,520],[rightBottom,520]],"#d6c39b");
-
-// MOVING MARKINGS
-for(let i=0;i<9;i++){
-let z=(i/9+g.roadOffset)%1;
-let y=250+z*z*270;
-let w=2+z*9;
-let x=400;
-ctx2.fillStyle="#fff0c6";
-ctx2.fillRect(x-w/2,y,w,5+z*25);
+function refuel(){
+ if(s.money<10000)return alert('Uang tidak cukup');
+ s.money-=10000;s.fuel=bikes[s.bike].tank;update();
 }
-
-// ROAD EDGE DASHES
-for(let i=0;i<12;i++){
-let z=(i/12+g.roadOffset)%1;
-let y=250+z*z*270;
-let x1=400-(45+z*285);
-let x2=400+(45+z*285);
-ctx2.fillStyle="#fff";
-ctx2.fillRect(x1,y,3+z*4,8+z*10);
-ctx2.fillRect(x2,y,3+z*4,8+z*10);
+function repair(){
+ if(s.money<20000)return alert('Uang tidak cukup');
+ s.money-=20000;s.health=100;update();
 }
-
-// TREES
-for(let i=0;i<7;i++){
-let z=(i/7+g.roadOffset*0.8)%1;
-let y=210+z*z*320;
-let scale=0.25+z*0.8;
-drawTree(400-(80+z*320),y,scale);
-drawTree(400+(80+z*320),y,scale);
+function unlockArea(i){
+ if(s.level<areas[i].unlock)return alert('Butuh level '+areas[i].unlock);
+ s.area=i;log('Wilayah terbuka: '+areas[i].name);update();
 }
+function business(){
+ let cost=1000000;
+ if(s.business)return;
+ if(s.level<12||s.rep<200)return alert('Butuh level 12 dan reputasi 200.');
+ if(s.money<cost)return alert('Butuh '+fmt(cost));
+ s.money-=cost;s.business=1;log('Perusahaan ekspedisi berhasil dibuka!');update();
 }
-
-function drawTree(x,y,s){
-ctx.fillStyle="#72462d";
-ctx.fillRect(x-5*s,y-20*s,10*s,28*s);
-ctx.fillStyle="#247444";
-ctx.fillRect(x-20*s,y-45*s,40*s,30*s);
-ctx.fillStyle="#3a9a51";
-ctx.fillRect(x-14*s,y-58*s,28*s,23*s);
+function renderAll(){
+ renderMissions();
+ $('garageList').innerHTML=bikes.map((b,i)=>`<div class="item"><h3>${b.name}</h3><p>Kecepatan: ${b.speed}x<br>Tangki: ${b.tank}%<br>Harga: ${fmt(b.price)}</p><button ${i<=s.bike?'disabled':''} onclick="buyBike(${i})">${i===s.bike?'MOTOR AKTIF':i<s.bike?'SUDAH DIMILIKI':'BELI MOTOR'}</button></div>`).join('');
+ let names={engine:'Mesin',tire:'Ban',brake:'Rem',tank:'Tangki'};
+ $('upgradeList').innerHTML=Object.keys(names).map(k=>{
+ let lv=s.upgrades[k],cost=(lv+1)*35000;
+ return `<div class="item"><h3>${names[k]} Lv.${lv}</h3><p>Upgrade meningkatkan kemampuan motor.</p><button ${lv>=8?'disabled':''} onclick="upgrade('${k}')">UPGRADE ${fmt(cost)}</button></div>`;
+ }).join('');
+ $('worldList').innerHTML=areas.map((a,i)=>`<div class="item"><h3>${a.name}</h3><p>${a.desc}<br>Level buka: ${a.unlock}</p><button ${s.area===i?'disabled':''} onclick="unlockArea(${i})">${s.area===i?'WILAYAH AKTIF':s.level>=a.unlock?'BUKA WILAYAH':'TERKUNCI'}</button></div>`).join('');
+ $('businessInfo').innerHTML=s.business?'<h3>🏢 Perusahaan Aktif</h3><p>Kamu memiliki usaha ekspedisi sendiri!</p><p>Bonus penghasilan: +15%</p>':`<div class="item"><h3>Perusahaan Ekspedisi</h3><p>Persyaratan: Level 12, reputasi 200, dan modal Rp 1.000.000.</p><button onclick="business()">BANGUN PERUSAHAAN</button></div>`;
 }
-
-function drawMotor(){
-let x=400+game.playerX;
-let y=430;
-
-// SHADOW
-ctx.fillStyle="#222";
-ctx.beginPath();
-ctx.ellipse(x,y+35,95,18,0,0,Math.PI*2);
-ctx.fill();
-
-// REAR WHEEL
-ctx.fillStyle="#11151c";
-ctx.fillRect(x-32,y-5,64,70);
-ctx.fillStyle="#77818a";
-ctx.fillRect(x-17,y+10,34,45);
-
-// REAR FENDER
-ctx.fillStyle="#222b3b";
-ctx.fillRect(x-60,y-18,120,38);
-
-// MOTOR BODY
-ctx.fillStyle="#e3483e";
-ctx.fillRect(x-55,y-65,110,65);
-ctx.fillStyle="#a92d2e";
-ctx.fillRect(x-43,y-65,86,22);
-
-// REAR LIGHT
-ctx.fillStyle="#ff3434";
-ctx.fillRect(x-23,y-55,46,15);
-
-// SEAT
-ctx.fillStyle="#202532";
-ctx.fillRect(x-49,y-100,98,40);
-
-// RIDER BODY
-ctx.fillStyle="#263f60";
-ctx.fillRect(x-53,y-165,106,72);
-ctx.fillStyle="#d94c42";
-ctx.fillRect(x-60,y-160,120,30);
-
-// RIDER HELMET
-ctx.fillStyle="#e8b63c";
-ctx.fillRect(x-43,y-215,86,58);
-ctx.fillStyle="#1d293a";
-ctx.fillRect(x-37,y-188,74,17);
-
-// BACKPACK / DELIVERY
-ctx.fillStyle="#d99a26";
-ctx.fillRect(x-65,y-155,27,50);
-ctx.fillStyle="#f4d17a";
-ctx.fillRect(x-60,y-148,17,8);
+const c=$('game'),ctx=c.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function pixelText(t,x,y,size=12,col='#fff'){ctx.font='bold '+size+'px monospace';ctx.fillStyle=col;ctx.fillText(t,x,y)}
+function drawWorld(){
+ let night=Math.sin(game.seconds/35)>0.75;
+ rect(0,0,800,500,night?'#202d50':'#79c9e8');
+ rect(0,230,800,270,night?'#23384b':'#76aa55');
+ for(let i=0;i<10;i++){
+  let x=((i*100-game.road*.25)%1000+1000)%1000-100;
+  let h=55+(i*31%60);
+  rect(x,230-h,65,h,night?'#25334d':['#db9c6a','#d7b35c','#9caa76'][i%3]);
+  for(let yy=245-h;yy<220;yy+=18)for(let xx=x+10;xx<x+60;xx+=18)rect(xx,yy,7,8,night?'#f4d66d':'#e9e6ad');
+ }
+ rect(0,310,800,190,'#52616a');
+ // jalan perspektif
+ ctx.fillStyle='#353b48';
+ ctx.beginPath();ctx.moveTo(315,220);ctx.lineTo(485,220);ctx.lineTo(760,500);ctx.lineTo(40,500);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#e4dca5';
+ ctx.beginPath();ctx.moveTo(310,220);ctx.lineTo(315,220);ctx.lineTo(60,500);ctx.lineTo(45,500);ctx.fill();
+ ctx.beginPath();ctx.moveTo(485,220);ctx.lineTo(490,220);ctx.lineTo(755,500);ctx.lineTo(740,500);ctx.fill();
+ for(let i=0;i<8;i++){
+  let y=230+((i*55+game.road*1.7)%270);
+  let w=2+(y-220)*.035;
+  rect(400-w,y,w*2,Math.max(5,w*3),'#f7e7a0');
+ }
+ // pohon
+ for(let i=0;i<12;i++){
+  let y=240+((i*50+game.road*.6)%250),x=i%2?30:770;
+  let size=(y-220)*.1;
+  rect(x-size/2,y-size*2,size,size*2,'#70472f');
+  rect(x-size*1.5,y-size*3,size*3,size*2,'#28774b');
+ }
 }
-
+function drawBike(){
+ let x=400+game.x,y=385;
+ // bayangan
+ rect(x-30,y+65,60,8,'#1d1d26');
+ // roda
+ rect(x-22,y+32,14,38,'#10131c');rect(x+10,y+32,14,38,'#10131c');
+ rect(x-18,y+38,6,24,'#87919c');rect(x+14,y+38,6,24,'#87919c');
+ // bodi
+ rect(x-27,y+10,54,29,'#d84b40');
+ rect(x-17,y+2,34,18,'#f3c14e');
+ rect(x-13,y-12,26,20,'#304f87');
+ // rider
+ rect(x-15,y-36,30,25,'#293f6c');
+ rect(x-13,y-54,26,22,'#e5a77d');
+ rect(x-17,y-60,34,10,'#202b40');
+ rect(x-20,y+65,40,5,'#111');
+}
 function drawObstacle(o){
-let z=o.z;
-let y=250+z*z*270;
-let roadHalf=45+z*285;
-let x=400+o.lane*roadHalf;
-let scale=0.2+z*0.95;
-
-if(o.type==="car"){
-let w=58*scale,h=65*scale;
-
-ctx.fillStyle="#161c26";
-ctx.fillRect(x-w/2,y-h,w,h);
-
-ctx.fillStyle=o.color;
-ctx.fillRect(x-w/2,y-h,w,h*0.65);
-
-ctx.fillStyle="#8ac5dc";
-ctx.fillRect(x-w*.35,y-h*.88,w*.7,h*.2);
-
-ctx.fillStyle="#ffec9c";
-ctx.fillRect(x-w*.5,y-h*.35,8*scale,7*scale);
-ctx.fillRect(x+w*.35,y-h*.35,8*scale,7*scale);
-
-}else{
-ctx.fillStyle="#171a20";
-ctx.beginPath();
-ctx.ellipse(x,y,30*scale,12*scale,0,0,Math.PI*2);
-ctx.fill();
-ctx.fillStyle="#747e89";
-ctx.beginPath();
-ctx.ellipse(x,y,19*scale,6*scale,0,0,Math.PI*2);
-ctx.fill();
+ let z=o.z,scale=.25+z*1.4;
+ let x=400+o.x*scale,y=220+z*250;
+ let w=30*scale,h=24*scale;
+ if(o.type==='hole'){
+  rect(x-w/2,y,w,h/2,'#15151d');rect(x-w/2+3,y+2,w-6,h/3,'#6b6875');
+ }else{
+  rect(x-w/2,y-h,w,h,'#b84d42');
+  rect(x-w/2+4,y-h+4,w-8,h*.35,'#93c9dd');
+  rect(x-w/2+3,y-4,w-6,4,'#f6d56d');
+  rect(x-w/2,y-h+5,4,4,'#fff');
+ }
 }
+function renderGame(){
+ if(!game)return;
+ drawWorld();
+ game.obstacles.forEach(drawObstacle);
+ drawBike();
+ pixelText(areas[active.area].name,12,28,14,'#fff');
+ pixelText('PIXEL COURIER',12,48,10,'#f6d36c');
 }
-
-function drawGame(){
-drawBackground();
-game.obstacles.forEach(drawObstacle);
-drawMotor();
-
-// HUD
-ctx.fillStyle="#13233b";
-ctx.fillRect(0,0,800,40);
-ctx.fillStyle="#fff";
-ctx.font="bold 17px Arial";
-ctx.fillText("KURIR MOTOR 8-BIT",15,26);
-ctx.fillText("RISIKO "+game.mission.risk,650,26);
+let last=0,raf=0;
+function startLoop(){
+ if(!game||!game.running||raf)return;
+ last=performance.now();
+ const frame=now=>{
+  raf=0;if(!game||!game.running)return;
+  let dt=Math.min(.05,(now-last)/1000);last=now;
+  step(dt);renderGame();
+  raf=requestAnimationFrame(frame);
+ };
+ raf=requestAnimationFrame(frame);
 }
-
-function startMission(i){
-let m=missions[i];
-
-if(state.energy<15)return popup("Energi kurang","Istirahat sebelum bekerja.");
-if(state.hunger<10)return popup("Lapar","Makan dahulu.");
-if(state.health<20)return popup("Kesehatan rendah","Pulihkan kesehatan.");
-if(state.engine<15)return popup("Mesin rusak","Upgrade kondisi mesin.");
-if(state.fuel<m.fuel)return popup("Bensin kurang","Isi bensin dahulu.");
-
-game={
-mission:m,
-distance:0,
-time:m.time,
-playerX:0,
-speed:1,
-roadOffset:0,
-obstacles:[],
-spawn:0,
-hits:0,
-running:true
-};
-
-$("menu").hidden=true;
-$("gameScreen").hidden=false;
-$("missionName").textContent="📦 "+m.name;
-
-last=0;
-cancelAnimationFrame(raf);
-drawGame();
-raf=requestAnimationFrame(loop);
+function step(dt){
+ let g=game;
+ g.seconds+=dt;
+ let speed=(keys.gas?1:keys.brake?.35:.65)*bikes[s.bike].speed*(1+s.upgrades.engine*.06);
+ if(keys.left)g.x-=230*dt;
+ if(keys.right)g.x+=230*dt;
+ g.x=Math.max(-225,Math.min(225,g.x));
+ g.road+=speed*150*dt;
+ g.distance+=speed*dt*.35;
+ s.fuel-=dt*(.35+speed*.25);
+ if(s.fuel<=0){s.fuel=0;finishMission(false);return}
+ if(g.distance>=active.distance){finishMission(true);return}
+ g.spawn-=dt;
+ if(g.spawn<=0){
+  g.spawn=Math.max(.45,1.25-active.risk*.12);
+  g.obstacles.push({x:(Math.random()-.5)*330,z:.05,type:Math.random()<.35?'hole':'car'});
+ }
+ for(let o of g.obstacles){
+  o.z+=dt*(.35+speed*.15);
+  if(o.z>.86&&o.z<1.03&&Math.abs(o.x-g.x)<40){
+   if(!o.hit){
+    o.hit=true;
+    if(o.type==='hole'){
+     s.health-=Math.max(2,9-s.upgrades.tire*1.2);
+    }else s.health-=Math.max(2,12-s.upgrades.brake);
+    g.damage++;
+    log('Tabrakan! Kondisi motor '+Math.max(0,Math.floor(s.health))+'%.');
+    if(s.health<=0){s.health=0;finishMission(false);return}
+   }
+  }
+ }
+ g.obstacles=g.obstacles.filter(o=>o.z<1.2);
+ $('gameDistance').textContent='JARAK '+g.distance.toFixed(1)+' / '+active.distance+' KM';
+ $('gameFuel').textContent='BBM '+Math.floor(s.fuel)+'%';
+ if(Math.floor(g.seconds)%5===0&&Math.floor(g.seconds)!==g.lastTick){
+  g.lastTick=Math.floor(g.seconds);
+  s.energy=Math.max(0,s.energy-.3);
+  s.hunger=Math.max(0,s.hunger-.4);
+  if(s.energy<=0||s.hunger<=0){finishMission(false);return}
+ }
 }
-
-function loop(ts){
-if(!game||!game.running)return;
-
-if(!last)last=ts;
-let dt=Math.min((ts-last)/16.67,2);
-last=ts;
-
-let g=game;
-let bike=bikes[state.bike];
-
-let speed=2.2*bike.speed;
-if(keys.gas)speed*=1.45;
-if(keys.brake)speed*=0.55;
-
-if(keys.left)g.playerX-=5.5*dt;
-if(keys.right)g.playerX+=5.5*dt;
-
-g.playerX=clamp(g.playerX,-235,235);
-
-g.roadOffset=(g.roadOffset+speed*.012*dt)%1;
-g.distance+=speed*.11*dt;
-g.time-=dt/60;
-
-g.spawn+=dt;
-if(g.spawn>Math.max(23,55-g.mission.risk*7)){
-g.spawn=0;
-g.obstacles.push({
-z:0.05,
-lane:(Math.random()*1.5-.75),
-type:Math.random()<.7?"car":"hole",
-color:["#e24c45","#347dc1","#d3a12e","#6b69a7"][Math.floor(Math.random()*4)],
-hit:false
-});
-}
-
-g.obstacles.forEach(o=>{
-o.z+=.005*speed*dt;
-});
-
-g.obstacles=g.obstacles.filter(o=>o.z<1.2);
-
-g.obstacles.forEach(o=>{
-if(o.hit||o.z<.83||o.z>1.02)return;
-
-let obstacleX=o.lane*330;
-if(Math.abs(g.playerX-obstacleX)<60){
-o.hit=true;
-g.hits++;
-state.health=clamp(state.health-(8-state.tire),0,100);
-state.engine=clamp(state.engine-5,0,100);
-}
-});
-
-let consumption=(keys.gas?.065:.035)*dt;
-state.fuel=clamp(state.fuel-consumption,0,100);
-
-$("fuelText").textContent=Math.ceil(state.fuel)+"%";
-$("fuelBar").style.width=state.fuel+"%";
-$("timeText").textContent=Math.ceil(g.time);
-$("distanceText").textContent=Math.floor(g.distance)+" / "+g.mission.distance;
-
-drawGame();
-
-if(state.fuel<=0)return finish(false,"Bensin habis! Motor mogok.");
-if(g.hits>=3)return finish(false,"Motor mengalami terlalu banyak tabrakan.");
-if(state.health<=0)return finish(false,"Kesehatan kurir habis.");
-if(g.time<=0)return finish(false,"Waktu pengantaran habis.");
-if(g.distance>=g.mission.distance)return finish(true,"Pesanan berhasil sampai!");
-
-raf=requestAnimationFrame(loop);
-}
-
-function finish(success,message){
-if(!game)return;
-game.running=false;
-cancelAnimationFrame(raf);
-
-if(success){
-let reward=game.mission.reward;
-state.money+=reward;
-state.reputation++;
-state.energy=clamp(state.energy-20,0,100);
-state.hunger=clamp(state.hunger-17,0,100);
-state.health=clamp(state.health-4,0,100);
-state.day++;
-popup("🏆 MISI BERHASIL",message+" Komisi: "+money(reward));
-}else{
-state.energy=clamp(state.energy-12,0,100);
-state.hunger=clamp(state.hunger-10,0,100);
-popup("❌ MISI GAGAL",message);
-}
-updateStats();
-}
-
-function giveUp(){
-if(game)finish(false,"Pesanan dibatalkan.");
-}
-
-/* TOUCH CONTROL */
 function bind(id,key){
-let el=$(id);
-el.addEventListener("pointerdown",e=>{
-e.preventDefault();
-keys[key]=true;
-el.setPointerCapture(e.pointerId);
-});
-const release=e=>{
-e.preventDefault();
-keys[key]=false;
-};
-el.addEventListener("pointerup",release);
-el.addEventListener("pointercancel",release);
-el.addEventListener("lostpointercapture",()=>keys[key]=false);
+ let el=$(id);
+ el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>{keys[key]=false}));
 }
-bind("left","left");
-bind("right","right");
-bind("gas","gas");
-bind("brake","brake");
-
-/* KEYBOARD */
-document.addEventListener("keydown",e=>{
-if(!game)return;
-if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
-if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
-if(e.key==="ArrowUp"||e.key===" ")keys.gas=true;
-if(e.key==="ArrowDown")keys.brake=true;
-if(e.key.startsWith("Arrow")||e.key===" ")e.preventDefault();
+bind('left','left');bind('right','right');bind('gas','gas');
+document.addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
+ keys.left=e.key==='ArrowLeft'||e.key.toLowerCase()==='a'||keys.left;
+ keys.right=e.key==='ArrowRight'||e.key.toLowerCase()==='d'||keys.right;
+ keys.gas=e.key==='ArrowUp'||e.key.toLowerCase()==='w'||keys.gas;
+ keys.brake=e.key==='ArrowDown'||e.key.toLowerCase()==='s'||keys.brake;
 });
-document.addEventListener("keyup",e=>{
-if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
-if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
-if(e.key==="ArrowUp"||e.key===" ")keys.gas=false;
-if(e.key==="ArrowDown")keys.brake=false;
+document.addEventListener('keyup',e=>{
+ if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;
+ if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false;
+ if(e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.gas=false;
+ if(e.key==='ArrowDown'||e.key.toLowerCase()==='s')keys.brake=false;
 });
-
-render();
-updateStats();
+update();
+renderGame();
 </script>
 </body>
 </html>
